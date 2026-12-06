@@ -57,28 +57,32 @@ class ToolkitTests(unittest.TestCase):
         with self.assertRaises(argparse.ArgumentTypeError):
             runner.gpu_list("G4,T4")
 
-    def test_l4_requires_opt_in_for_allocation_and_recovery(self):
+    def test_l4_is_the_last_default_for_allocation_and_recovery(self):
         parser = runner.build_parser()
+        expected = ["G4", "H100", "A100", "L4"]
         for command in ("allocate", "watch"):
             args = parser.parse_args(["-s", "test", command])
-            self.assertEqual(args.gpus, ["G4", "H100", "A100"])
+            self.assertEqual(args.gpus, expected)
             args = parser.parse_args(["-s", "test", command, "--gpus", "L4"])
             self.assertEqual(args.gpus, ["L4"])
 
+        args = parser.parse_args(["-s", "test", "allocate"])
         with (
             patch.object(
                 runner,
                 "get_fresh_session",
-                side_effect=[runner.SessionReclaimedError(), self.session],
+                side_effect=[runner.SessionReclaimedError() for _ in expected]
+                + [self.session],
             ),
             patch.object(runner, "state") as state,
             patch.object(runner.subprocess, "run") as run,
         ):
             state.store.get.return_value = None
-            run.return_value.returncode = 0
+            run.side_effect = [SimpleNamespace(returncode=rc) for rc in (1, 1, 1, 0)]
             self.assertEqual(runner.allocate_cascading_gpu("test", args.gpus), "L4")
             self.assertEqual(
-                run.call_args.args[0][1:], ["new", "-s", "test", "--gpu", "L4"]
+                [call.args[0][1:] for call in run.call_args_list],
+                [["new", "-s", "test", "--gpu", gpu] for gpu in expected],
             )
 
     def test_log_range_and_non_range_fallback(self):

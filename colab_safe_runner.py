@@ -32,7 +32,7 @@ from colab_cli.contents import ContentsClient
 from colab_cli.runtime import ColabRuntime
 
 ALLOWED_GPUS = ("G4", "H100", "A100", "L4")
-DEFAULT_GPUS = "G4,H100,A100"
+DEFAULT_GPUS = ",".join(ALLOWED_GPUS)
 HEARTBEAT_CODE = (
     "import time; time.sleep(1); print('[kernel-keepalive] ok', flush=True)"
 )
@@ -802,13 +802,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_alloc = sub.add_parser(
         "allocate",
-        help="Allocate a GPU (defaults to G4, H100, A100; L4 is opt-in)",
+        help=f"Allocate a GPU (default order: {DEFAULT_GPUS})",
     )
     p_alloc.add_argument(
         "--gpus",
         type=gpu_list,
         default=DEFAULT_GPUS,
-        help="Comma-separated GPU order: G4, H100, A100 or L4",
+        help="Comma-separated GPU order (default: %(default)s)",
     )
     p_alloc.add_argument("--max-rounds", type=int, default=1)
     p_alloc.add_argument("--retry-sec", type=float, default=50)
@@ -894,7 +894,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Auto-reallocate GPU & restart from synced dir if reclaimed",
     )
     p_wt.add_argument("--max-recoveries", type=int, default=2)
-    p_wt.add_argument("--gpus", type=gpu_list, default=DEFAULT_GPUS)
+    p_wt.add_argument(
+        "--gpus",
+        type=gpu_list,
+        default=DEFAULT_GPUS,
+        help="GPU order for automatic recovery (default: %(default)s)",
+    )
     p_wt.add_argument("--local-script", default=None)
     p_wt.add_argument("--remote-script", default=None)
     p_wt.add_argument("--script-args", default="")
