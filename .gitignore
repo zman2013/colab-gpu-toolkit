@@ -1,0 +1,17 @@
+__pycache__/
+.ruff_cache/
+.venv/
+.env*
+*oauth*.json
+sessions.json
+credentials.json
+*.log
+*.pid
+*.rc
+*.part
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+.colab-upload-*/
+runs/
