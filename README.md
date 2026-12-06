@@ -26,7 +26,7 @@ timeout --foreground -k 5 900s python3 colab_safe_runner.py -s "$session" \
   allocate --gpus G4,H100,A100 --max-rounds 3 --retry-sec 50
 ```
 
-GPU 只允许 G4、H100、A100。需要精确的 A100 测试环境时使用 `--gpus A100`。`--high-mem` 请求 CLI 的高内存规格。使用前仍须核对实际 GPU 型号与显存。
+工具支持 G4、H100、A100 和 L4。默认按 G4、H100、A100 顺序申请。允许使用 L4 的任务可以指定 `--gpus L4`，或用 `--gpus G4,H100,A100,L4` 把它放在最后。需要精确的 A100 测试环境时使用 `--gpus A100`。`--high-mem` 请求 CLI 的高内存规格。使用前仍须核对实际 GPU 型号与显存。
 
 运行一次远端 GPU 和传输冒烟。每次新作业使用独立标记路径，并保留该路径以便重连。
 
@@ -62,3 +62,7 @@ timeout --foreground -k 5 60s python3 colab_safe_runner.py -s "$session" downloa
 ```bash
 "$(uv tool dir)/google-colab-cli/bin/python" -m unittest discover -s tests -v
 ```
+
+## 许可证
+
+[MIT](LICENSE)

@@ -31,7 +31,7 @@ from colab_cli.common import state
 from colab_cli.contents import ContentsClient
 from colab_cli.runtime import ColabRuntime
 
-ALLOWED_GPUS = frozenset({"G4", "H100", "A100"})
+ALLOWED_GPUS = ("G4", "H100", "A100", "L4")
 DEFAULT_GPUS = "G4,H100,A100"
 HEARTBEAT_CODE = (
     "import time; time.sleep(1); print('[kernel-keepalive] ok', flush=True)"
@@ -418,7 +418,7 @@ def run_isolated_exec_subprocess(
 def gpu_list(value: str) -> list[str]:
     gpus = [gpu.strip().upper() for gpu in value.split(",")]
     if not all(gpu in ALLOWED_GPUS for gpu in gpus):
-        raise argparse.ArgumentTypeError("Use only G4, H100 or A100")
+        raise argparse.ArgumentTypeError(f"Supported GPUs: {', '.join(ALLOWED_GPUS)}")
     return gpus
 
 
@@ -802,10 +802,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_alloc = sub.add_parser(
         "allocate",
-        help="Allocate highest-priority available GPU (G4 -> H100 -> A100; L4/T4 forbidden)",
+        help="Allocate a GPU (defaults to G4, H100, A100; L4 is opt-in)",
     )
     p_alloc.add_argument(
-        "--gpus", type=gpu_list, default=DEFAULT_GPUS, help="Comma-separated GPU order"
+        "--gpus",
+        type=gpu_list,
+        default=DEFAULT_GPUS,
+        help="Comma-separated GPU order: G4, H100, A100 or L4",
     )
     p_alloc.add_argument("--max-rounds", type=int, default=1)
     p_alloc.add_argument("--retry-sec", type=float, default=50)
